@@ -1,0 +1,77 @@
+{
+ "model": "mistralai/Mistral-7B-Instruct-v0.3",
+ "sets": {
+  "QA_short": [
+   12,
+   15,
+   18
+  ],
+  "Retrieval": [
+   7,
+   12,
+   18,
+   19
+  ],
+  "QA_long_B512": [
+   2,
+   12,
+   15
+  ],
+  "QA_long_B128": [
+   12,
+   15,
+   18
+  ],
+  "QA_long_B1024": [
+   2,
+   12,
+   15
+  ],
+  "Code_B512": [
+   7,
+   12,
+   15,
+   16,
+   18
+  ],
+  "Summarization_B512": [
+   7,
+   8,
+   9,
+   11,
+   12
+  ],
+  "Mixed_B512": [
+   7,
+   12,
+   15,
+   18
+  ]
+ },
+ "best_single": {
+  "QA_short": [
+   15
+  ],
+  "Retrieval": [
+   12
+  ],
+  "QA_long_B512": [
+   12
+  ],
+  "QA_long_B128": [
+   15
+  ],
+  "QA_long_B1024": [
+   12
+  ],
+  "Code_B512": [
+   18
+  ],
+  "Summarization_B512": [
+   7
+  ],
+  "Mixed_B512": [
+   7
+  ]
+ }
+}
