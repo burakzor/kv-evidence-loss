@@ -8,4 +8,8 @@ numpy==2.4.6
 pyarrow==23.0.1
 tqdm==4.67.3
 torch
+scipy
 standard-pipes==3.13.0
+rouge==1.0.1
+fuzzywuzzy==0.18.0
+jieba==0.42.1
