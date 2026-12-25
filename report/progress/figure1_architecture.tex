@@ -1,0 +1,73 @@
+% Figure 1 of the progress report: data flow of the study.
+% Compile on Overleaf (pdfLaTeX), then download the PDF/PNG and insert it into the .docx.
+% Layout: the main pipeline runs left to right in one row; the offline step (IDKV-Mean only)
+% sits above the KV-selection box, the list of compared methods below it, and the
+% retention measurement at the bottom right. Width is about 17 cm, close to the text width.
+\documentclass[tikz,border=4pt]{standalone}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  % generic step
+  box/.style={draw, rounded corners=2pt, align=center, text width=2.25cm,
+              minimum height=1.35cm, inner sep=3pt, fill=white},
+  % step that runs the frozen Qwen3-8B
+  frozen/.style={box, fill=blue!10},
+  % data
+  data/.style={box, fill=gray!12},
+  % the step this study varies
+  key/.style={box, very thick, fill=orange!12},
+  % planned, not implemented yet
+  planned/.style={box, dashed, thick},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  small/.style={font=\sffamily\scriptsize},
+]
+
+% ---------------- main pipeline (left to right) ----------------
+\node[data]   (input)   at (0,0)     {Question\\+ 10 paragraphs\\[1pt]{\scriptsize original $|$ oracle $|$ foil}};
+\node[box]    (prompt)  at (2.85,0)  {Prompt builder\\[1pt]{\scriptsize chat template,\\A/B token spans}};
+\node[frozen] (prefill) at (5.7,0)   {Prefill\\[1pt]{\scriptsize frozen Qwen3-8B,\\first $n{-}1$ tokens}};
+\node[key]    (select)  at (8.55,0)  {KV selection\\[1pt]{\scriptsize keep $\lfloor b\,n\rfloor$ positions\\per layer and head}};
+\node[frozen] (decode)  at (11.4,0)  {Decode\\[1pt]{\scriptsize greedy, from the\\compressed cache}};
+\node[box]    (score)   at (14.25,0) {Answer\\[1pt]{\scriptsize accuracy, F1}};
+
+\draw[arr] (input)   -- (prompt);
+\draw[arr] (prompt)  -- (prefill);
+\draw[arr] (prefill) -- (select);
+\draw[arr] (select)  -- (decode);
+\draw[arr] (decode)  -- (score);
+
+% ---------------- offline step above KV selection (IDKV-Mean only) ----------------
+\node[data, text width=2.6cm]    (pool)  at (4.6,2.35)  {Training pool\\[1pt]{\scriptsize bridge questions not in\\the evaluation set}};
+\node[planned, text width=2.6cm] (table) at (8.55,2.35) {Mean key per token $\bar{k}_t$\\[1pt]{\scriptsize before RoPE, per layer\\and KV head}};
+\draw[arr] (pool) -- node[small, above] {record keys} (table);
+\draw[arr, dashed] (table) -- (select);
+\begin{scope}[on background layer]
+  \node[draw=gray, dashed, rounded corners, inner sep=5pt, fit=(pool)(table),
+        label={[small, gray]above:offline, once (IDKV-Mean only)}] {};
+\end{scope}
+
+% ---------------- methods compared (below KV selection) ----------------
+\node[draw, rounded corners=2pt, align=left, text width=5.2cm, inner sep=4pt, small]
+  (methods) at (8.4,-2.5)
+  {\textbf{Baselines:} SnapKV, H2O$^\ast$, StreamingLLM, Random,\\
+   KeyDiff, CompressKV; ICR, QRHead (paragraph level)\\[3pt]
+   \textbf{Ours:} SnapKV + IDKV-Mean, score $q\cdot(k-\bar{k}_t)$\\
+   \phantom{\textbf{Ours:}} SnapKV + IDKV-Match, same-token penalty};
+\draw[dashed, gray, thick] (select.south) -- (select.south |- methods.north);
+
+% ---------------- retention measurement (bottom right) ----------------
+\node[box, text width=2.6cm] (ret) at (14.25,-2.5) {Retention (C1)\\[1pt]{\scriptsize $r(A)$, $r(B)$, $\Delta$ from\\kept-token mask + spans}};
+% kept-token mask: from KV selection, routed above the methods panel
+\draw[arr] ([xshift=6mm]select.south) |- node[small, above, pos=0.75] {kept-token mask} ([yshift=6mm]ret.north) -- (ret.north);
+% A/B token spans: from the prompt builder, routed below the methods panel
+\draw[arr] (prompt.south) -- ++(0,-3.45) -| node[small, above, pos=0.25] {A/B token spans} (ret.south);
+
+% ---------------- legend (bottom left) ----------------
+\node[frozen,  text width=1.8cm, minimum height=0.45cm, small] (l1) at (0.2,-1.75) {frozen model};
+\node[key,     text width=1.8cm, minimum height=0.45cm, small, below=0.12cm of l1] (l2) {varied step};
+\node[planned, text width=1.8cm, minimum height=0.45cm, small, below=0.12cm of l2] (l3) {planned};
+
+\end{tikzpicture}
+\end{document}
